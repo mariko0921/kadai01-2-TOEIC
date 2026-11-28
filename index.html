@@ -60,6 +60,17 @@
                 </label>
             </div>
 
+            <!-- ご褒美までの連続正解バー -->
+            <div class="meter streak-meter start-streak">
+                <div class="meter-label">
+                    <span>🔥 連続正解 <span class="js-streak-count">0</span> 問</span>
+                    <span class="js-streak-goal"></span>
+                </div>
+                <div class="bar">
+                    <div class="bar-fill js-streak-fill"></div>
+                </div>
+            </div>
+
             <p id="load-status">問題を読み込み中...</p>
 
             <button id="start" class="primary" disabled>スタート ▶</button>
@@ -90,7 +101,16 @@
                 </div>
             </div>
 
-            <p class="streak-line">🔥 連続正解 <span id="streak">0</span> 問</p>
+            <!-- ご褒美までの連続正解バー -->
+            <div class="meter streak-meter">
+                <div class="meter-label">
+                    <span>🔥 連続正解 <span class="js-streak-count">0</span> 問</span>
+                    <span class="js-streak-goal"></span>
+                </div>
+                <div class="bar">
+                    <div class="bar-fill js-streak-fill"></div>
+                </div>
+            </div>
         </div>
 
         <!-- 問題番号 -->

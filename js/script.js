@@ -157,9 +157,51 @@ function loadQuestions() {
 let questionIndex = 0;
 let seconds = 0;
 let timerId = null;
-let streak = 0; // 連続正解数
 let answered = false;
 let correctCount = 0; // この回の正解数
+
+// 連続正解数（回をまたいで続くよう localStorage に保存する）
+let streak = parseInt(storage.get("toeic.streak", "0"), 10);
+if (!Number.isInteger(streak) || streak < 0) {
+    streak = 0;
+}
+
+// ご褒美が出る連続正解数（10 → 20 → 50 の順に挑戦）
+const MILESTONES = [10, 20, 50];
+
+// 次の目標（すべて達成していたら null）
+function nextGoal(s) {
+    for (let i = 0; i < MILESTONES.length; i++) {
+        if (s < MILESTONES[i]) {
+            return MILESTONES[i];
+        }
+    }
+    return null;
+}
+
+// 連続正解数を保存して、バーを更新する
+function setStreak(value) {
+    streak = value;
+    storage.set("toeic.streak", streak);
+    updateStreakBars();
+}
+
+// ご褒美までの連続正解バー（スタート画面と問題画面の両方）を更新する
+function updateStreakBars() {
+    const goal = nextGoal(streak);
+
+    $(".js-streak-count").text(streak);
+
+    if (goal === null) {
+        $(".js-streak-goal").text("🏆 50問達成！");
+        $(".js-streak-fill").css("width", "100%");
+        $(".streak-meter").addClass("is-complete");
+    } else {
+        $(".js-streak-goal").text("🎁 " + goal + "問まで あと" + (goal - streak) + "問");
+        $(".js-streak-fill").css("width", (streak / goal * 100) + "%");
+        $(".streak-meter").removeClass("is-complete");
+    }
+}
 
 // 選択肢ボタンを取得する（0〜3）
 function answerButton(i) {
@@ -316,7 +358,7 @@ function checkAnswer(selected) {
     // 正解した場合
     if (selected === current.answer) {
 
-        streak++;
+        setStreak(streak + 1);
         correctCount++;
         $("#result").text("⭕ 正解！");
 
@@ -337,18 +379,15 @@ function checkAnswer(selected) {
     // 時間切れの場合
     } else if (selected === -1) {
 
-        streak = 0;
+        setStreak(0);
         $("#result").text("⌛ 時間切れ！不正解です");
 
     // 不正解の場合
     } else {
 
-        streak = 0;
+        setStreak(0);
         $("#result").text("❌ おしい！不正解");
     }
-
-    // 連続正解数を画面に表示
-    $("#streak").text(streak);
 
     // 進捗バーを1問分進める
     updateProgress(questionIndex + 1);
@@ -464,6 +503,9 @@ $("#back-to-start").on("click", function() {
 // 前回選んだモードと出題数を選択状態にしておく
 $("input[name='mode'][value='" + mode + "']").prop("checked", true);
 $("input[name='count'][value='" + count + "']").prop("checked", true);
+
+// 保存されている連続正解数でバーを表示しておく
+updateStreakBars();
 
 
  // 配列の順番をランダムに並べ替える関数（並べ替えた配列を返す）

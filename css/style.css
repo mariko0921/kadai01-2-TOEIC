@@ -238,9 +238,28 @@ button.primary:disabled {
     color: #d62828;
 }
 
-.streak-line {
-    margin: 0;
-    font-weight: bold;
+/* ご褒美までの連続正解バー */
+.meter-label {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+}
+
+.streak-meter .js-streak-fill {
+    background-color: #ff8a3d;
+}
+
+.streak-meter.is-complete .js-streak-fill {
+    background-color: #ffd23f;
+}
+
+/* スタート画面では枠で囲んで目立たせる */
+.start-streak {
+    margin-top: 24px;
+    padding: 12px;
+    background-color: #fff1e0;
+    border: 3px solid #302341;
+    border-radius: 12px;
+    font-size: 14px;
 }
 
 #score {
