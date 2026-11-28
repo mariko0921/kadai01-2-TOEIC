@@ -30,8 +30,47 @@ const LETTERS = ["A", "B", "C", "D"];
 // 問題文の空欄（_____ または -------）
 const BLANK = /_{3,}|-{3,}/;
 
-// 問題を保存する配列（本問だけ）
+// 読み込んだ本問すべて
+let allQuestions = [];
+
+// この回に出題する問題（allQuestions から選んだ数だけ取り出す）
 let questions = [];
+
+// ブラウザに保存する（localStorage が使えない環境でも止まらないよう try/catch で囲む）
+const storage = {
+    get: function(key, fallback) {
+        try {
+            const value = localStorage.getItem(key);
+            return value === null ? fallback : value;
+        } catch (e) {
+            return fallback;
+        }
+    },
+    set: function(key, value) {
+        try {
+            localStorage.setItem(key, String(value));
+        } catch (e) {
+            // 保存できなくても動作は続ける
+        }
+    }
+};
+
+// モード（"practice"＝じっくり練習 / "exam"＝本番チャレンジ）
+const MODES = ["practice", "exam"];
+let mode = storage.get("toeic.mode", "practice");
+if (MODES.indexOf(mode) === -1) {
+    mode = "practice";
+}
+
+// 出題数（"10" / "20" / "50" / "all"）
+const COUNTS = ["10", "20", "50", "all"];
+let count = storage.get("toeic.count", "10");
+if (COUNTS.indexOf(count) === -1) {
+    count = "10";
+}
+
+// 残り何秒からタイマーバーを赤くするか
+const DANGER_SECONDS = 5;
 
 // 文字列の前後の空白を取る（空欄なら ""）
 function clean(value) {
@@ -76,7 +115,6 @@ function isValidQuestion(q) {
 // CSVを読み込む関数
 function loadQuestions() {
 
-    $("#question").text("問題を読み込み中...");
 
     Papa.parse(csvUrl, {
         download: true,
@@ -86,30 +124,31 @@ function loadQuestions() {
         complete: function(results) {
 
             // 正しい行だけを残し、本問（set が main）だけを出題する
-            questions = results.data
+            allQuestions = results.data
                 .map(toQuestion)
                 .filter(isValidQuestion)
                 .filter(function(q) {
                     return q.set === "main";
                 });
 
-            console.log("読み込んだ問題数：" + questions.length);
+            console.log("読み込んだ問題数：" + allQuestions.length);
 
             if (results.errors.length > 0) {
                 console.warn("CSV読み込み時の警告", results.errors);
             }
 
-            if (questions.length > 0) {
-                shuffleQuestions(); // 問題をランダムに並べ替える
-                showQuestion();
+            if (allQuestions.length > 0) {
+                $("#count-all-num").text(allQuestions.length);
+                $("#load-status").text("全" + allQuestions.length + "問を読み込みました");
+                $("#start").prop("disabled", false);
             } else {
-                $("#question").text("問題データがありません。");
+                $("#load-status").text("問題データがありません。");
             }
         },
 
         error: function(error) {
             console.error("CSV読み込みエラー", error);
-            $("#question").text("問題の読み込みに失敗しました。");
+            $("#load-status").text("問題の読み込みに失敗しました。");
         }
     });
 }
@@ -120,10 +159,43 @@ let seconds = 0;
 let timerId = null;
 let streak = 0; // 連続正解数
 let answered = false;
+let correctCount = 0; // この回の正解数
 
 // 選択肢ボタンを取得する（0〜3）
 function answerButton(i) {
     return $("#answer" + (i + 1));
+}
+
+// スタート画面と問題画面を切り替える
+function showScreen(name) {
+    $("#screen-start").prop("hidden", name !== "start");
+    $("#screen-quiz").prop("hidden", name !== "quiz");
+    window.scrollTo(0, 0);
+}
+
+// 進捗バーを更新する（done＝回答済みの問題数）
+function updateProgress(done) {
+    const total = questions.length;
+    const current = Math.min(questionIndex + 1, total);
+
+    $("#progress-text").text(current + " / " + total);
+    $("#progress-fill").css("width", (done / total * 100) + "%");
+    $("#progress-bar").attr({ "aria-valuemax": total, "aria-valuenow": done });
+}
+
+// タイマーバーを更新する
+function updateTimer(limit) {
+    $("#timer").text(seconds);
+    $("#timer-fill").css("width", (seconds / limit * 100) + "%");
+    $("#timer-box").toggleClass("is-danger", seconds <= DANGER_SECONDS);
+}
+
+// タイマーバーを満タンに戻す（戻すときはアニメーションさせない）
+function resetTimerBar(limit) {
+    const $fill = $("#timer-fill").addClass("no-anim");
+    updateTimer(limit);
+    $fill[0].offsetHeight; // 再描画させてからアニメーションを戻す
+    $fill.removeClass("no-anim");
 }
 
 // ③ 問題を画面に表示する
@@ -132,6 +204,7 @@ function showQuestion() {
     const current = questions[questionIndex];
 
     $("#question-number").text("Question " + (questionIndex + 1));
+    updateProgress(questionIndex);
 
     $("#question").text(current.sentence);
 
@@ -151,9 +224,12 @@ function showQuestion() {
     $("#next").prop("hidden", true);
 
 
-    seconds = current.timeLimit;
-    $("#timer").text(seconds);
-    startTimer();
+    // 本番チャレンジのときだけタイマーを動かす
+    if (mode === "exam") {
+        seconds = current.timeLimit;
+        resetTimerBar(current.timeLimit);
+        startTimer(current.timeLimit);
+    }
 }
 
 
@@ -241,15 +317,16 @@ function checkAnswer(selected) {
     if (selected === current.answer) {
 
         streak++;
+        correctCount++;
         $("#result").text("⭕ 正解！");
 
         // 連続正解数に応じたご褒美
-        if (streak === 15) {
-            $("#celebration").text("👏 15問連続正解！すごい！");
+        if (streak === 10) {
+            $("#celebration").text("👏 10問連続正解！すごい！");
             showClapEffect();
 
-        } else if (streak === 30) {
-            $("#celebration").text("🎆 30問連続正解！おめでとう！");
+        } else if (streak === 20) {
+            $("#celebration").text("🎆 20問連続正解！おめでとう！");
             showFireworkEffect();
 
         } else if (streak === 50) {
@@ -272,6 +349,9 @@ function checkAnswer(selected) {
 
     // 連続正解数を画面に表示
     $("#streak").text(streak);
+
+    // 進捗バーを1問分進める
+    updateProgress(questionIndex + 1);
 
     // 完成文・和訳・ポイント・選択肢ごとの解説を表示
     showReview(current, selected);
@@ -302,7 +382,7 @@ $("#answer4").on("click", function() {
 });
 
 // タイマーを動かす関数
-function startTimer() {
+function startTimer(limit) {
 
     // 前のタイマーが残っていたら止める
     clearInterval(timerId);
@@ -312,7 +392,7 @@ function startTimer() {
 
         seconds = seconds - 1;
 
-        $("#timer").text(seconds);
+        updateTimer(limit);
 
         if (seconds <= 0) {
             checkAnswer(-1);
@@ -329,26 +409,76 @@ $("#next").on("click", function() {
     if (questionIndex < questions.length) {
         showQuestion();
     } else {
-        $("#question-number").text("FINISH!");
-        $("#question").text("全問終了！お疲れさまでした 🎉");
-
-        $(".answers button").hide();
-        $("#next").prop("hidden", true);
+        showFinish();
     }
 });
 
+// 全問終了の表示
+function showFinish() {
+    $("#question-number").text("FINISH!");
+    $("#question").text("全問終了！お疲れさまでした 🎉");
+    $("#score").text(questions.length + "問中 " + correctCount + "問正解");
 
- // 問題の順番をランダムに並べ替える関数
-function shuffleQuestions() {
+    $(".answers").hide();
+    $("#result").text("");
+    $("#review").prop("hidden", true);
+    $("#explanation").text("");
+    $("#celebration").text("");
+    $("#next").prop("hidden", true);
+    $("#back-to-start").prop("hidden", false);
+}
 
-    for (let i = questions.length - 1; i > 0; i--) {
+// ⑦ スタートボタン：選んだモードで1回分を始める
+$("#start").on("click", function() {
+
+    mode = $("input[name='mode']:checked").val();
+    storage.set("toeic.mode", mode);
+
+    // じっくり練習ではタイマーを表示しない
+    $("#timer-box").prop("hidden", mode !== "exam");
+
+    count = $("input[name='count']:checked").val();
+    storage.set("toeic.count", count);
+
+    // 全問をランダムに並べ替えて、選んだ数だけ取り出す
+    const n = count === "all" ? allQuestions.length : Number(count);
+    questions = shuffle(allQuestions.slice()).slice(0, n);
+
+    questionIndex = 0;
+    correctCount = 0;
+
+    $(".answers").show();
+    $("#score").text("");
+    $("#back-to-start").prop("hidden", true);
+
+    showScreen("quiz");
+    showQuestion();
+});
+
+// スタートに戻る
+$("#back-to-start").on("click", function() {
+    clearInterval(timerId);
+    showScreen("start");
+});
+
+// 前回選んだモードと出題数を選択状態にしておく
+$("input[name='mode'][value='" + mode + "']").prop("checked", true);
+$("input[name='count'][value='" + count + "']").prop("checked", true);
+
+
+ // 配列の順番をランダムに並べ替える関数（並べ替えた配列を返す）
+function shuffle(list) {
+
+    for (let i = list.length - 1; i > 0; i--) {
 
         // 0〜iの中からランダムに番号を選ぶ
         const j = Math.floor(Math.random() * (i + 1));
 
-        // 2つの問題の場所を交換する
-        [questions[i], questions[j]] = [questions[j], questions[i]];
+        // 2つの要素の場所を交換する
+        [list[i], list[j]] = [list[j], list[i]];
     }
+
+    return list;
 }
 
 

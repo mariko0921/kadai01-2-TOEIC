@@ -33,15 +33,230 @@ h1 {
     font-size: 25px;
 }
 
-/* タイマーと連続正解 */
+/* 画面の切り替え */
+section[hidden],
+.meter[hidden],
+button[hidden] {
+    display: none;
+}
+
+/* ===== スタート画面 ===== */
+.start-heading {
+    text-align: center;
+    font-size: 20px;
+    margin: 24px 0 16px;
+}
+
+.modes {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.mode {
+    display: block;
+    cursor: pointer;
+}
+
+/* ラジオボタン本体は見えなくして、カード全体で選べるようにする */
+.mode input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.mode-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    min-height: 44px;
+    background-color: white;
+    border: 3px solid #302341;
+    border-radius: 12px;
+    box-shadow: 4px 4px 0 #302341;
+    transition: transform 0.1s, background-color 0.1s;
+}
+
+.mode-title {
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.mode-desc {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.mode input:checked + .mode-body {
+    background-color: #84e9c9;
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 #302341;
+}
+
+.mode input:checked + .mode-body .mode-title::after {
+    content: " ✔";
+}
+
+.mode input:focus-visible + .mode-body {
+    outline: 3px solid #3a86ff;
+    outline-offset: 3px;
+}
+
+/* 問題数：4つを横に並べる */
+.counts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.count {
+    display: block;
+    cursor: pointer;
+}
+
+.count input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.count-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 6px 2px;
+    background-color: white;
+    border: 3px solid #302341;
+    border-radius: 12px;
+    box-shadow: 3px 3px 0 #302341;
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+    transition: transform 0.1s, background-color 0.1s;
+}
+
+.count-body small {
+    font-size: 11px;
+    font-weight: normal;
+}
+
+.count input:checked + .count-body {
+    background-color: #84e9c9;
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 #302341;
+}
+
+.count input:focus-visible + .count-body {
+    outline: 3px solid #3a86ff;
+    outline-offset: 3px;
+}
+
+#load-status {
+    text-align: center;
+    font-size: 14px;
+    margin: 20px 0 8px;
+}
+
+/* スタート・スタートに戻るボタン */
+button.primary {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    margin: 12px 0 0;
+    padding: 14px 20px;
+    background-color: #3a86ff;
+    color: white;
+    border: 3px solid #302341;
+    border-radius: 12px;
+    box-shadow: 0 5px 0 #302341;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button.primary:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #302341;
+}
+
+button.primary:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* ===== 進捗・タイマー・連続正解 ===== */
 .status {
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
     gap: 10px;
     background-color: #84e9c9;
-    padding: 10px;
+    padding: 12px;
     border-radius: 12px;
     font-size: 14px;
+}
+
+.meter-label {
+    display: flex;
+    justify-content: space-between;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.bar {
+    height: 14px;
+    background-color: white;
+    border: 2px solid #302341;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    width: 0;
+    background-color: #3a86ff;
+    transition: width 0.4s ease;
+}
+
+#timer-fill {
+    background-color: #10b981;
+    transition: width 1s linear, background-color 0.3s;
+}
+
+#timer-fill.no-anim {
+    transition: none;
+}
+
+/* 残り5秒でタイマーバーを赤くする */
+#timer-box.is-danger #timer-fill {
+    background-color: #ff5a5f;
+}
+
+#timer-box.is-danger .meter-label {
+    color: #d62828;
+}
+
+.streak-line {
+    margin: 0;
+    font-weight: bold;
+}
+
+#score {
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+/* 動きを減らす設定のときはアニメーションを止める */
+@media (prefers-reduced-motion: reduce) {
+    .bar-fill,
+    #timer-fill,
+    .mode-body,
+    .count-body {
+        transition: none;
+    }
 }
 
 /* 問題番号 */

@@ -17,10 +17,80 @@
 
         <h1>TOEIC 4択クイズ</h1>
 
-        <!-- タイマーと連続正解数 -->
+        <!-- ===== スタート画面 ===== -->
+        <section id="screen-start">
+
+            <h2 class="start-heading">モードを選んでね</h2>
+
+            <div class="modes" role="radiogroup" aria-label="モード">
+                <label class="mode">
+                    <input type="radio" name="mode" value="practice" checked>
+                    <span class="mode-body">
+                        <span class="mode-title">📖 じっくり練習</span>
+                        <span class="mode-desc">制限時間なし。解説を読みながら自分のペースで。</span>
+                    </span>
+                </label>
+                <label class="mode">
+                    <input type="radio" name="mode" value="exam">
+                    <span class="mode-body">
+                        <span class="mode-title">⏱️ 本番チャレンジ</span>
+                        <span class="mode-desc">1問20〜30秒の制限時間つき。時間切れは不正解。</span>
+                    </span>
+                </label>
+            </div>
+
+            <h2 class="start-heading">問題数</h2>
+
+            <div class="counts" role="radiogroup" aria-label="問題数">
+                <label class="count">
+                    <input type="radio" name="count" value="10" checked>
+                    <span class="count-body">10問</span>
+                </label>
+                <label class="count">
+                    <input type="radio" name="count" value="20">
+                    <span class="count-body">20問</span>
+                </label>
+                <label class="count">
+                    <input type="radio" name="count" value="50">
+                    <span class="count-body">50問</span>
+                </label>
+                <label class="count">
+                    <input type="radio" name="count" value="all">
+                    <span class="count-body">全部<small>（<span id="count-all-num">-</span>問）</small></span>
+                </label>
+            </div>
+
+            <p id="load-status">問題を読み込み中...</p>
+
+            <button id="start" class="primary" disabled>スタート ▶</button>
+        </section>
+
+        <!-- ===== 問題画面 ===== -->
+        <section id="screen-quiz" hidden>
+
+        <!-- 進捗・タイマー・連続正解数 -->
         <div class="status">
-            <p>⏰ 残り <span id="timer">15</span> 秒</p>
-            <p>🔥 連続正解 <span id="streak">0</span> 問</p>
+            <div class="meter">
+                <div class="meter-label">
+                    <span>📝 問題</span>
+                    <span><span id="progress-text">0 / 0</span></span>
+                </div>
+                <div class="bar" id="progress-bar" role="progressbar" aria-label="進捗" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+                    <div class="bar-fill" id="progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="meter" id="timer-box">
+                <div class="meter-label">
+                    <span>⏰ 残り時間</span>
+                    <span><span id="timer">0</span> 秒</span>
+                </div>
+                <div class="bar">
+                    <div class="bar-fill" id="timer-fill"></div>
+                </div>
+            </div>
+
+            <p class="streak-line">🔥 連続正解 <span id="streak">0</span> 問</p>
         </div>
 
         <!-- 問題番号 -->
@@ -59,14 +129,19 @@
         <!-- 正解数 -->
         <p id="score"></p>
 
+        <!-- 全問終了後：スタートに戻る -->
+        <button id="back-to-start" class="primary" hidden>スタートに戻る</button>
+
+        </section>
+
         <!-- 拍手アニメーション -->
         <div id="clap-effect">
         <img src="imag/clap.gif" alt="拍手">
         </div>
 
-        <!-- 30問連続正解：花火アニメーション -->
+        <!-- 20問連続正解：花火アニメーション -->
          <div id="firework-effect">
-        <img src="imag/firework.gif" alt="30問連続正解！花火">　
+        <img src="imag/firework.gif" alt="20問連続正解！花火">　
 　　　　　</div>
 
         <!-- 50問連続正解：TOEICの神 -->
