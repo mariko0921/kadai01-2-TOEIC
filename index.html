@@ -134,6 +134,23 @@
         <div id="review" hidden>
             <p id="full-sentence"></p>
             <p id="translation"></p>
+
+            <!-- 読み上げ（Web Speech API） -->
+            <div class="speak">
+                <button id="speak" type="button" class="speak-btn">🔊 英文を聞く</button>
+                <div class="chips" role="radiogroup" aria-label="読み上げの速さ">
+                    <label class="chip">
+                        <input type="radio" name="rate" value="0.7">
+                        <span class="chip-body">🐢 ゆっくり</span>
+                    </label>
+                    <label class="chip">
+                        <input type="radio" name="rate" value="1" checked>
+                        <span class="chip-body">普通</span>
+                    </label>
+                </div>
+            </div>
+            <p id="speak-unsupported" class="note" hidden>このブラウザは読み上げに対応していません。Chrome や Safari の最新版でお試しください。</p>
+
             <p id="point"></p>
         </div>
 
@@ -142,6 +159,22 @@
 
         <!-- 連続正解のご褒美 -->
         <p id="celebration"></p>
+
+        <!-- 自信度チェック（正解したときだけ表示） -->
+        <div id="confidence" hidden>
+            <p class="confidence-q">今の正解、自信はあった？</p>
+            <div class="chips" role="radiogroup" aria-label="自信度">
+                <label class="chip">
+                    <input type="radio" name="conf" value="sure" checked>
+                    <span class="chip-body">💪 自信あり</span>
+                </label>
+                <label class="chip">
+                    <input type="radio" name="conf" value="guess">
+                    <span class="chip-body">🎲 勘だった</span>
+                </label>
+            </div>
+            <p class="note">「勘だった」問題は、あとで復習の対象になります。</p>
+        </div>
 
         <!-- 次の問題へ -->
         <button id="next" hidden>次の問題へ →</button>

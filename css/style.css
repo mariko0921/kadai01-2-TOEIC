@@ -366,6 +366,101 @@ button.primary:disabled {
     font-size: 14px;
 }
 
+/* ===== 読み上げ ===== */
+.speak {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px;
+}
+
+.speak-btn {
+    min-height: 44px;
+    padding: 8px 14px;
+    background-color: #3a86ff;
+    color: white;
+    border: 3px solid #302341;
+    border-radius: 12px;
+    box-shadow: 0 4px 0 #302341;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.speak-btn:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #302341;
+}
+
+.speak-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* 小さな切り替えボタン（読み上げの速さ・自信度） */
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chip {
+    cursor: pointer;
+}
+
+.chip input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.chip-body {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 12px;
+    background-color: white;
+    border: 3px solid #302341;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.chip input:checked + .chip-body {
+    background-color: #84e9c9;
+}
+
+.chip input:focus-visible + .chip-body {
+    outline: 3px solid #3a86ff;
+    outline-offset: 2px;
+}
+
+.note {
+    margin: 6px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* ===== 自信度チェック ===== */
+#confidence {
+    margin-top: 16px;
+    padding: 12px 14px;
+    background-color: #eef4ff;
+    border: 3px solid #302341;
+    border-radius: 12px;
+}
+
+#confidence[hidden],
+.note[hidden] {
+    display: none;
+}
+
+.confidence-q {
+    margin: 0 0 8px;
+    font-weight: bold;
+}
+
 #point:empty {
     display: none;
 }

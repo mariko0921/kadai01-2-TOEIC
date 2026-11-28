@@ -160,6 +160,58 @@ let timerId = null;
 let answered = false;
 let correctCount = 0; // この回の正解数
 
+// この回の回答記録
+// { q: 問題, chosen: 0〜3（時間切れは -1）, correct: 正解か, timeout: 時間切れか, conf: "sure" | "guess" | null }
+let records = [];
+
+// ===== 読み上げ（Web Speech API） =====
+const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+
+// 読み上げの速さ（0.7＝ゆっくり / 1＝普通）
+let rate = storage.get("toeic.rate", "1");
+if (rate !== "0.7" && rate !== "1") {
+    rate = "1";
+}
+
+// 空欄に正解を入れた完成文（読み上げ用）
+function completedSentence(q) {
+    return q.sentence.replace(BLANK, q.choices[q.answer].t);
+}
+
+// 英語（en-US）の声を選ぶ（見つからなければブラウザに任せる）
+function englishVoice() {
+    const voices = window.speechSynthesis.getVoices();
+    return voices.find(function(v) { return v.lang === "en-US"; }) ||
+        voices.find(function(v) { return /^en[-_]/i.test(v.lang); }) ||
+        null;
+}
+
+// 英文を読み上げる
+function speak(text) {
+    if (!canSpeak) {
+        return;
+    }
+    window.speechSynthesis.cancel(); // 読み上げ中なら止めてから読み直す
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "en-US";
+    utterance.rate = Number(rate);
+
+    const voice = englishVoice();
+    if (voice) {
+        utterance.voice = voice;
+    }
+
+    window.speechSynthesis.speak(utterance);
+}
+
+// 読み上げを止める
+function stopSpeaking() {
+    if (canSpeak) {
+        window.speechSynthesis.cancel();
+    }
+}
+
 // 連続正解数（回をまたいで続くよう localStorage に保存する）
 let streak = parseInt(storage.get("toeic.streak", "0"), 10);
 if (!Number.isInteger(streak) || streak < 0) {
@@ -261,6 +313,8 @@ function showQuestion() {
     $("#review").prop("hidden", true);
     $("#explanation").text("");
     $("#celebration").text("");
+    $("#confidence").prop("hidden", true);
+    stopSpeaking();
 
     $(".answers button").prop("disabled", false);
     $("#next").prop("hidden", true);
@@ -389,6 +443,20 @@ function checkAnswer(selected) {
         $("#result").text("❌ おしい！不正解");
     }
 
+    // 回答を記録する（自信度は「次の問題へ」を押したときに確定する）
+    const correct = selected === current.answer;
+    records.push({
+        q: current,
+        chosen: selected,
+        correct: correct,
+        timeout: selected === -1,
+        conf: correct ? "sure" : null
+    });
+
+    // 正解したときだけ自信度チェックを出す（初期値は「自信あり」）
+    $("input[name='conf'][value='sure']").prop("checked", true);
+    $("#confidence").prop("hidden", !correct);
+
     // 進捗バーを1問分進める
     updateProgress(questionIndex + 1);
 
@@ -443,6 +511,12 @@ function startTimer(limit) {
 // ⑥ 次の問題へ進む
 $("#next").on("click", function() {
 
+    // 正解した問題の自信度を確定する
+    const last = records[records.length - 1];
+    if (last && last.correct) {
+        last.conf = $("input[name='conf']:checked").val();
+    }
+
     questionIndex++;
 
     if (questionIndex < questions.length) {
@@ -456,13 +530,24 @@ $("#next").on("click", function() {
 function showFinish() {
     $("#question-number").text("FINISH!");
     $("#question").text("全問終了！お疲れさまでした 🎉");
-    $("#score").text(questions.length + "問中 " + correctCount + "問正解");
+    // 勘で正解した数
+    const guessCount = records.filter(function(r) {
+        return r.correct && r.conf === "guess";
+    }).length;
 
+    let score = questions.length + "問中 " + correctCount + "問正解";
+    if (guessCount > 0) {
+        score += "（うち🎲勘 " + guessCount + "問）";
+    }
+    $("#score").text(score);
+
+    stopSpeaking();
     $(".answers").hide();
     $("#result").text("");
     $("#review").prop("hidden", true);
     $("#explanation").text("");
     $("#celebration").text("");
+    $("#confidence").prop("hidden", true);
     $("#next").prop("hidden", true);
     $("#back-to-start").prop("hidden", false);
 }
@@ -485,6 +570,7 @@ $("#start").on("click", function() {
 
     questionIndex = 0;
     correctCount = 0;
+    records = [];
 
     $(".answers").show();
     $("#score").text("");
@@ -497,12 +583,34 @@ $("#start").on("click", function() {
 // スタートに戻る
 $("#back-to-start").on("click", function() {
     clearInterval(timerId);
+    stopSpeaking();
     showScreen("start");
 });
 
-// 前回選んだモードと出題数を選択状態にしておく
+// 🔊 英文を聞く
+$("#speak").on("click", function() {
+    speak(completedSentence(questions[questionIndex]));
+});
+
+// 読み上げの速さを切り替える（選んだ速さは保存する）
+$("input[name='rate']").on("change", function() {
+    rate = $(this).val();
+    storage.set("toeic.rate", rate);
+});
+
+// 前回選んだモード・出題数・読み上げの速さを選択状態にしておく
 $("input[name='mode'][value='" + mode + "']").prop("checked", true);
 $("input[name='count'][value='" + count + "']").prop("checked", true);
+$("input[name='rate'][value='" + rate + "']").prop("checked", true);
+
+// 読み上げに対応していないブラウザでは案内を出す
+if (!canSpeak) {
+    $("#speak").prop("disabled", true);
+    $("#speak-unsupported").prop("hidden", false);
+} else {
+    // Chrome は最初の呼び出しで声の一覧が空のことがあるので、先に読み込ませておく
+    window.speechSynthesis.getVoices();
+}
 
 // 保存されている連続正解数でバーを表示しておく
 updateStreakBars();
