@@ -96,6 +96,97 @@ h1 {
     line-height: 1.7;
 }
 
+/* 完成文・和訳・ポイント */
+#review {
+    margin-top: 10px;
+    padding: 14px 16px;
+    background-color: #fff9d6;
+    border: 3px solid #302341;
+    border-radius: 12px;
+    line-height: 1.6;
+}
+
+#review[hidden] {
+    display: none;
+}
+
+#full-sentence {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+#full-sentence mark {
+    background-color: #84e9c9;
+    color: inherit;
+    padding: 0 4px;
+    border-radius: 4px;
+}
+
+#translation {
+    margin: 0 0 10px;
+}
+
+#point {
+    margin: 0;
+    font-size: 14px;
+}
+
+#point:empty {
+    display: none;
+}
+
+/* 回答後：選択肢ボタンを解説カードとして表示 */
+.answers button:disabled {
+    color: inherit;
+    cursor: default;
+}
+
+.answers button.is-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-weight: normal;
+}
+
+.answers button.is-correct {
+    background-color: #d1fae5;
+    border-color: #10b981;
+    box-shadow: 4px 4px 0 #10b981;
+}
+
+.answers button.is-wrong {
+    background-color: #ffe4e5;
+    border-color: #ff5a5f;
+    box-shadow: 4px 4px 0 #ff5a5f;
+}
+
+.card-head {
+    font-weight: bold;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.card-pos {
+    font-size: 12px;
+    font-weight: bold;
+    padding: 2px 8px;
+    background-color: #302341;
+    color: white;
+    border-radius: 999px;
+}
+
+.card-ja {
+    font-weight: bold;
+}
+
+.card-why {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
 /* ご褒美演出 */
 #celebration {
     text-align: center;

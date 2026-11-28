@@ -1,0 +1,14 @@
+tag,label,rule
+pos,品詞（形容詞・副詞・名詞）,動詞を修飾するのは副詞、名詞を修飾するのは形容詞、冠詞・所有格・前置詞の後は名詞
+tense,時制,yesterday・last〜→過去形、next〜・tomorrow→未来形、every〜（習慣）→現在形
+perfect,時制（完了形）,since＋過去の時点、for＋期間 → 現在完了。過去のある時点より前 → 過去完了
+passive,受動態,主語が「される」側なら be＋過去分詞（助動詞の後は be＋過去分詞）
+verbform,動詞の形（原形・不定詞・動名詞）,助動詞の後は原形、expect O to do、suggest -ing
+agree,主語と動詞の一致,Neither A nor B／Either A or B は B に動詞の数を合わせる
+prep,前置詞,by＝〜までに（期限）、until＝〜までずっと（継続）。focus on・apply to など動詞とセットで覚える
+conj,接続詞と前置詞,後ろが名詞なら前置詞、文（主語＋動詞）なら接続詞
+rel,関係代名詞,主語が欠けている→who/which、名詞が続く→whose、カンマや前置詞の後は that 不可
+case,代名詞の格,名詞の前→所有格、動詞・前置詞の後→目的格
+pron,代名詞（the one / those）,前に出た名詞の繰り返しを避ける：単数→the one / that、複数→those
+comp,比較,than→比較級、the〜in/of→最上級、The 比較級〜, the 比較級…
+vocab,語彙・熟語,文の意味が通るかで選ぶ。前後の語との組み合わせ（コロケーション）に注目
